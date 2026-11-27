@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コース診断｜TS DANCE COMPANY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 明るく親しみやすい、初めての人の背中を押す
+   IDEA: 上から降りていくYes/Noチャートを、1問ずつ進むカードで体験
+   PICTURE: 中央の大きな質問カード＋たどった道のり（パンくず）
+   COLOUR and TYPE: ミントブルー主役、白、濃い紺の文字／Noto Sans JP
+   LAYOUT: 診断カード → 6つのコース一覧 → 組み合わせ自由 → 体験案内 */
+:root{color-scheme:light;
+--bg:light-dark(#EAF8FB,#0C1E25);--panel:light-dark(#FFFFFF,#13303A);--ink:light-dark(#12303F,#E8F6FA);
+--sub:light-dark(#4E6C78,#A9C7D1);--line:light-dark(#CFE3EB,#25505E);--mint:#3CCBDB;--mintInk:light-dark(#0B7F93,#6FE0EC);--onMint:#0E2A36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:880px;margin:0 auto}
+header{text-align:center;padding-bottom:0}
+.brand{font-weight:700;color:var(--mintInk);font-size:15px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:6px 0 10px;font-weight:900;text-wrap:balance}
+.lead{color:var(--sub);margin:0}
+.quiz{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,44px);box-shadow:0 18px 40px rgba(30,110,140,.12);text-align:center}
+.trail{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px;margin-bottom:18px}
+.chip{font-size:13px;padding:3px 12px;border-radius:999px;background:light-dark(#E3F6F9,#1B4250);color:var(--sub)}
+.step{font-size:14px;font-weight:700;color:var(--mintInk)}
+.q{font-size:clamp(24px,4vw,34px);font-weight:900;line-height:1.35;margin:6px 0 26px;text-wrap:balance}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:520px;margin:0 auto}
+button{font:inherit;cursor:pointer;border-radius:18px;min-height:64px;font-size:20px;font-weight:900;border:2px solid var(--mint);transition:transform .15s}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mintInk);outline-offset:3px}
+.yes{background:var(--mint);color:var(--onMint)}
+.even{background:light-dark(#E3F6F9,#1B4250);color:var(--ink);border-color:var(--mint)}
+.no{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{transform:translateY(-2px)}
+.ctrl{margin-top:20px;display:flex;justify-content:center;gap:18px}
+.link{background:none;border:0;min-height:44px;font-size:15px;font-weight:700;color:var(--sub);text-decoration:underline}
+.result .tag{display:inline-block;font-size:14px;font-weight:700;color:var(--mintInk)}
+.result .name{font-size:clamp(26px,4.4vw,38px);font-weight:900;line-height:1.3;margin:8px 0 14px;text-wrap:balance}
+.plus{color:var(--mint);padding:0 .2em}
+.result p{color:var(--sub);max-width:560px;margin:0 auto 18px}
+.pieces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.piece{background:light-dark(#E3F6F9,#1B4250);border-radius:14px;padding:10px 16px;font-size:15px;text-align:left;max-width:300px}
+.piece b{display:block;font-size:16px}
+.vids{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:0 auto 24px}
+.vid{margin:0;width:min(100%,460px)}
+.vid.tall{width:min(100%,260px)}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:light-dark(#DDEFF4,#0A1A20)}
+.vid.tall .frame{aspect-ratio:9/16}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid figcaption{font-size:14px;color:var(--sub);margin-top:6px}
+.vlink{color:var(--mintInk);font-weight:700}
+.vlink.big{display:flex;align-items:center;justify-content:center;min-height:120px;border-radius:16px;border:2px dashed var(--mint);text-decoration:none;font-size:17px}
+.snd{position:absolute;right:10px;bottom:10px;width:44px;height:44px;min-height:44px;padding:0;border-radius:999px;border:0;background:rgba(14,42,54,.72);color:#fff;display:flex;align-items:center;justify-content:center}
+.snd[aria-pressed=true]{background:var(--mint);color:#0E2A36}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta.cta2{background:transparent;color:var(--mintInk);border:2px solid var(--mint)}
+.cta.cta-main{box-shadow:0 8px 20px rgba(60,203,219,.35);padding:0 40px}
+.chip2{font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;background:light-dark(#E3F6F9,#1B4250);color:var(--mintInk)}
+.furi{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--mintInk)}
+.result p.note{font-size:14px;margin-top:-6px}
+.safe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.safe div{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px}
+.safe h3{margin:0 0 8px;font-size:18px}
+.safe ul{margin:0;padding-left:1.2em;color:var(--sub);font-size:15px}
+@media(max-width:720px){.safe{grid-template-columns:minmax(0,1fr)}}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;border-radius:999px;background:var(--mint);color:var(--onMint);font-weight:900;font-size:18px;text-decoration:none}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px}
+.card.combo{border-color:var(--mint)}
+.card h3{margin:0 0 6px;font-size:18px;line-height:1.4}
+.card p{margin:0;color:var(--sub);font-size:15px}
+.who{font-size:13px;font-weight:700;color:var(--mintInk)}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.info div{background:var(--panel);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.info b{display:block;font-size:22px;color:var(--mintInk);white-space:nowrap}
+footer{text-align:center;color:var(--sub);font-size:14px;padding-top:0}
+@media(max-width:720px){.grid,.info{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
+.chip2{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;border:0;cursor:pointer}
+.q-ic{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:999px;border:1px solid currentColor;color:var(--mintInk);font-size:10px;font-weight:700;opacity:.55}
+dialog{border:0;padding:0;border-radius:24px;max-width:min(92vw,440px);background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(14,42,54,.45)}
+.dbox{padding:26px 24px 22px}
+.dbox h3{margin:0 0 10px;font-size:20px}
+.dbox p{margin:0 0 20px;color:var(--sub);white-space:pre-line}
+.dbox .close{width:100%;min-height:48px;font-size:16px;background:var(--mint);color:#0E2A36}
+
+.quiz{position:relative;overflow:hidden}
+.prog{position:absolute;left:0;top:0;right:0;height:5px;background:light-dark(#E3F6F9,#1B4250)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),#8EE6EE);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.holder{transition:height .42s cubic-bezier(.2,.8,.2,1)}
+.stage.in-fwd{animation:inFwd .45s cubic-bezier(.2,.8,.2,1) both}
+.stage.in-back{animation:inBack .45s cubic-bezier(.2,.8,.2,1) both}
+.stage.out-fwd{animation:outFwd .23s ease-in both}
+.stage.out-back{animation:outBack .23s ease-in both}
+@keyframes inFwd{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+@keyframes outFwd{to{opacity:0;transform:translateX(-48px)}}
+@keyframes outBack{to{opacity:0;transform:translateX(48px)}}
+.stage .q,.stage .step{animation:rise .5s .08s cubic-bezier(.2,.8,.2,1) both}
+.stage .btns button{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stage .btns button:nth-child(1){animation-delay:.16s}.stage .btns button:nth-child(2){animation-delay:.24s}
+.trail .chip:last-child{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+button.picked{transform:scale(.95);box-shadow:0 0 0 8px light-dark(rgba(60,203,219,.25),rgba(60,203,219,.35));transition:transform .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+.stage.is-result{animation:none}
+.is-result .result>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.is-result .result>*:nth-child(1){animation-delay:.05s}.is-result .result>*:nth-child(2){animation:popName .7s .12s cubic-bezier(.3,1.4,.5,1) both}
+.is-result .result>*:nth-child(3){animation-delay:.3s}.is-result .result>*:nth-child(4){animation-delay:.4s}
+.is-result .result>*:nth-child(5){animation-delay:.5s}.is-result .result>*:nth-child(6){animation-delay:.6s}.is-result .result>*:nth-child(7){animation-delay:.7s}
+.result{position:relative}
+.is-result .result::before{content:"";position:absolute;left:50%;top:40px;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle,rgba(60,203,219,.45),rgba(60,203,219,0) 70%);animation:burst 1.1s .1s ease-out both;pointer-events:none;z-index:0}
+.result>*{position:relative;z-index:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes popName{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes burst{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:scale(4)}}
+@media(prefers-reduced-motion:reduce){.stage,.stage *,.result>*,.trail .chip,.result::before{animation:none!important}.holder,.prog i{transition:none}}
+
+.hero{display:flex;justify-content:center;margin:6px 0 2px}
+.hero svg{width:min(100%,360px);height:auto;overflow:visible}
+.hero line,.hero polyline{stroke:var(--mintInk);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.hero .head{fill:var(--mint);stroke:var(--mintInk);stroke-width:4}
+.hero .mic{fill:var(--ink)}
+.hero .mic-stick{stroke:var(--ink);stroke-width:5}
+.hero .shadow{fill:light-dark(rgba(11,127,147,.14),rgba(111,224,236,.18))}
+.hero .spark path{fill:#FFD86B}
+.hero .note{fill:var(--mintInk);font-size:22px;font-weight:700;opacity:0}
+.dancer{animation:bounce .5s ease-in-out infinite alternate;transform-origin:110px 150px}
+.armL{transform-origin:110px 64px;animation:swingL .5s ease-in-out infinite alternate}
+.armR{transform-origin:110px 64px;animation:swingR .5s ease-in-out infinite alternate}
+.legL{transform-origin:110px 102px;animation:kick 1s ease-in-out infinite}
+.legR{transform-origin:110px 102px;animation:kick 1s .5s ease-in-out infinite}
+.singer{transform-origin:250px 150px;animation:sway 1.6s ease-in-out infinite alternate}
+.wave{transform-origin:250px 68px;animation:wave .8s ease-in-out infinite alternate}
+.note{animation:float 2.4s ease-out infinite}
+.n2{animation-delay:.8s}.n3{animation-delay:1.6s}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+.s2{animation-delay:.6s}.s3{animation-delay:1.2s}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+@keyframes swingL{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes swingR{from{transform:rotate(20deg)}to{transform:rotate(-40deg)}}
+@keyframes kick{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes wave{from{transform:rotate(-10deg)}to{transform:rotate(18deg)}}
+@keyframes float{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(-28px,-34px) rotate(-12deg)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.hero *{animation:none!important}.hero .note{opacity:1}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<div class="brand">TS DANCE COMPANY</div>
+<div class="hero" aria-hidden="true">
+<svg viewBox="0 0 360 170" width="360" height="170">
+<ellipse class="shadow" cx="110" cy="152" rx="34" ry="6"/>
+<ellipse class="shadow" cx="250" cy="152" rx="30" ry="6"/>
+<g class="spark s1"><path d="M40 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/></g>
+<g class="spark s2"><path d="M318 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>
+<g class="spark s3"><path d="M180 18 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/></g>
+<g class="dancer">
+<g class="limb armL"><line x1="110" y1="64" x2="80" y2="40"/></g>
+<g class="limb armR"><line x1="110" y1="64" x2="142" y2="78"/></g>
+<line class="body" x1="110" y1="56" x2="110" y2="102"/>
+<g class="limb legL"><polyline points="110,102 98,122 92,146"/></g>
+<g class="limb legR"><polyline points="110,102 124,122 132,144"/></g>
+<circle class="head" cx="110" cy="40" r="14"/>
+</g>
+<g class="singer">
+<g class="limb wave"><line x1="250" y1="68" x2="278" y2="48"/></g>
+<line class="body" x1="250" y1="58" x2="250" y2="104"/>
+<polyline class="limb" points="250,68 232,74 238,56"/>
+<line class="mic-stick" x1="238" y1="56" x2="242" y2="46"/>
+<circle class="mic" cx="243" cy="43" r="5"/>
+<polyline class="limb" points="250,104 242,126 240,148"/>
+<polyline class="limb" points="250,104 258,126 262,148"/>
+<circle class="head" cx="252" cy="42" r="14"/>
+</g>
+<text class="note n1" x="226" y="40">♪</text>
+<text class="note n2" x="214" y="44">♫</text>
+<text class="note n3" x="230" y="36">♪</text>
+</svg>
+</div>
+
+<h1>YES / NO で診断！<br>あなたにぴったりのコース</h1>
+<p class="lead">タップするだけで、おすすめのクラスがわかります。</p>
+</div>
+</header>
+
+<section class="band" style="padding-top:20px">
+<div class="wrap">
+<div class="quiz" id="quiz" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="wrap">
+<h2>TSのクラスと6つのコース</h2>
+<p class="lead">クラスの組み合わせは自由です。歌もダンスも、もっとたくさん踊りたい人も、自分に合った通い方を選べます。</p>
+<div class="grid" id="list"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="wrap">
+<h2 id="anshin">お休みしても、回数が足りなくても安心</h2>
+<p class="lead">どのコースにも、振替できるクラスや追加チケットがあります。</p>
+<div class="safe">
+<div><h3>振替できるクラス</h3><ul>
+<li>キッズ・ジュニア・ハイスクール：お休みした回は、他のキッズ・ジュニア・ハイスクールクラスやオープンクラスへ振替できます</li>
+<li>ボーカル：他の時間のボーカルクラスや、ダンスのオープンクラスへ振替できます</li>
+<li>オープンクラス：ボーカルクラスへ振替できます。余った回数は無期限で繰り越せます（在籍中）</li>
+</ul></div>
+<div><h3>追加チケット</h3><ul>
+<li>会員の方だけが、お得な会員価格で追加できるチケットです</li>
+<li>今月はもっと受けたい、というときに使えます</li>
+<li>コースを変えずに、必要な分だけ回数を増やせます</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="wrap">
+<h2>まずは体験レッスンから</h2>
+<div class="info">
+<div><b>¥1,500</b>体験レッスン</div>
+<div><b>約8割</b>がダンス未経験から入会</div>
+<div><b>月2〜8回・受け放題</b>オープンクラスは好きな回数を選んで都度予約</div>
+</div>
+<div class="ctas" style="margin-top:28px"><a class="cta cta2" href="https://www.tsdancecompany.com/join">体験レッスンを予約</a><a class="cta cta-main" href="https://member.tsdancecompany.com/home">WEB入会へ進む</a></div>
+</div>
+</section>
+
+<dialog id="info" aria-labelledby="info-t"><div class="dbox"><h3 id="info-t"></h3><p id="info-d"></p><button class="close" type="button">閉じる</button></div></dialog>
+
+<footer class="band">© TS DANCE COMPANY</footer>
+
+<script>
+{
+const R = {
+  kids:  {name:['キッズ・ジュニア・ハイスクールクラス'], who:'学生', text:'年代別クラスで、毎週同じ時間に通えます。', parts:['kids']},
+  open:  {name:['オープンクラス'], who:'大人', text:'月2・4・6・8回・受け放題から選んで都度予約。', parts:['open']},
+  vocal: {name:['ボーカルクラス'], who:'学生・大人', text:'少人数でK-POPの歌を練習します。', parts:['vocal']},
+  kidsOpen: {name:['キッズ・ジュニア・ハイスクールクラス','オープンクラス'], who:'学生', text:'いつものクラスにプラスして、もっと上達。', parts:['kids','open']},
+  openVocal:{name:['オープンクラス','ボーカルクラス'], who:'大人', text:'好きな曲で踊って、歌も楽しめます。', parts:['open','vocal']},
+  kidsVocal:{name:['キッズ・ジュニア・ハイスクールクラス','ボーカルクラス'], who:'学生', text:'ダンスも歌もしっかり習えます。', parts:['kids','vocal']}
+};
+const P = {
+  kids:{t:'キッズ・ジュニア・ハイスクール', d:'年代別・毎週同じ時間', f:'他のキッズ・ジュニア・ハイスクールクラスやオープンクラスへ振替OK'},
+  open:{t:'オープンクラス', d:'月2・4・6・8回・受け放題から選んで都度予約', f:'余った回数は無期限繰り越し'},
+  vocal:{t:'ボーカルクラス', d:'少人数でK-POPの歌', f:'他の時間のボーカルクラスやオープンクラスへ振替OK'}
+};
+const V = {
+  kids:{id:'rlnBZQIRIok', tall:true, cap:'LE SSERAFIM『SPAGHETTI』キッズクラスの様子', url:'https://www.youtube.com/shorts/rlnBZQIRIok'},
+  open:{id:'xoQigT-1DDc', tall:false, cap:'CORTIS『GO!』単発クラスの様子', url:'https://www.youtube.com/watch?v=xoQigT-1DDc'},
+  vocal:{id:'', cap:'ボーカルクラスの様子', url:'https://www.instagram.com/tsdancecompany/'}
+};
+const ICON_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+const ICON_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const vid = k => {
+  const v = V[k];
+  if (!v.id) return '';
+  return '<figure class="vid' + (v.tall ? ' tall' : '') + '"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&mute=1&playsinline=1&loop=1&playlist=' + v.id + '&controls=0&rel=0&enablejsapi=1" title="' + v.cap + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="snd" data-act="sound" aria-label="音を出す" aria-pressed="false">' + ICON_OFF + '</button></div><figcaption>' + v.cap + '</figcaption></figure>';
+};
+const INFO = {
+  carry:{t:'無期限繰り越しとは', d:'オープンクラスのコース（月2・4・6・8回）で使いきれなかった回数は、在籍中であれば期限なく翌月以降に繰り越せます。忙しい月があっても、回数がむだになりません。'},
+  furi:{t:'振替とは', d:'お休みした回を、ほかのクラスに振り替えて受けられる仕組みです。キッズ・ジュニア・ハイスクールクラスは他のキッズ・ジュニア・ハイスクールクラスやオープンクラスへ、ボーカルクラスは他の時間のボーカルクラスやダンスのオープンクラスへ振り替えできます。オープンクラスはボーカルクラスへ振り替えできます。'},
+  ticket:{t:'追加チケットとは', d:'会員の方だけが、お得な会員価格で追加できるチケットです。今月はもっと受けたいというときに、コースを変えずに必要な分だけレッスン回数を増やせます。'}
+};
+const dlg = document.getElementById('info');
+const FURI = {
+  kids:'キッズ・ジュニア・ハイスクールクラスをお休みした回は、他のキッズ・ジュニア・ハイスクールクラスや、オープンクラスへ振り替えできます。',
+  open:'オープンクラスは都度予約なので、前日までならキャンセルして、別の日のクラスに予約し直せます。ボーカルクラスへの振替もできます。',
+  vocal:'ボーカルクラスをお休みした回は、他の時間のボーカルクラスや、ダンスのオープンクラスへ振り替えできます。'
+};
+const CARRY = {
+  kids:'キッズ・ジュニア・ハイスクールクラスは、お休みした回の振替に期限がありません。都合のよいときに、他のキッズ・ジュニア・ハイスクールクラスやオープンクラスで受けられます。',
+  open:'オープンクラスのコース（月2・4・6・8回）で使いきれなかった回数は、在籍中であれば期限なく翌月以降に繰り越せます。'
+};
+let curParts = null;
+function openInfo(k){
+  document.getElementById('info-t').textContent = INFO[k].t;
+  const M = k === 'furi' ? FURI : k === 'carry' ? CARRY : null;
+  document.getElementById('info-d').textContent = (M && curParts) ? curParts.filter(p => M[p]).map(p => M[p]).join('\n\n') : INFO[k].d;
+  try { dlg.showModal(); } catch (err) { dlg.setAttribute('open',''); }
+}
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.close')) dlg.close(); });
+const Q = {
+  start:{q:'学生（小・中・高校生）ですか？<br>大人ですか？', a:[['学生','sAsk','even'],['大人','aAsk','even']]},
+  sAsk:{q:'歌も歌ってみたい？', a:[['YES','sDance',true],['NO','sMore',false]]},
+  sDance:{q:'ダンスもやりたい？', a:[['YES','=kidsVocal',true],['NO','=vocal',false]]},
+  sMore:{q:'もっとたくさん踊りたい？', a:[['YES','=kidsOpen',true],['NO','=kids',false]]},
+  aAsk:{q:'歌も歌ってみたい？', a:[['YES','aDance',true],['NO','=open',false]]},
+  aDance:{q:'ダンスもやりたい？', a:[['YES','=openVocal',true],['NO','=vocal',false]]}
+};
+const box = document.getElementById('quiz');
+let path = [];
+const nameHTML = r => r.name.join('<span class="plus">＋</span>');
+const trail = () => '<div class="trail">' + path.map(p => '<span class="chip">' + p.label + '</span>').join('') + '</div>';
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+box.innerHTML = '<div class="prog" aria-hidden="true"><i></i></div><div class="holder"></div>';
+const holder = box.querySelector('.holder'), bar = box.querySelector('.prog i');
+let busy = false;
+function inner(id){
+  if (id.startsWith('=')) {
+    const r = R[id.slice(1)];
+    curParts = r.parts;
+    return trail() + '<div class="result"><span class="tag">あなたにおすすめ</span><div class="name">' + nameHTML(r) + '</div><p>' + r.text + '</p>'
+      + '<div class="pieces">' + (r.parts.some(p => CARRY[p]) ? '<button class="chip2" data-act="info" data-k="carry">無期限繰り越し<span class="q-ic" aria-hidden="true">?</span></button>' : '') + '<button class="chip2" data-act="info" data-k="furi">振替可能<span class="q-ic" aria-hidden="true">?</span></button><button class="chip2" data-act="info" data-k="ticket">追加チケットあり<span class="q-ic" aria-hidden="true">?</span></button></div>'
+      + '<div class="vids">' + r.parts.map(vid).join('') + '</div>'
+      + '<div class="ctas"><a class="cta cta2" href="https://www.tsdancecompany.com/join">体験レッスンを予約</a><a class="cta cta-main" href="https://member.tsdancecompany.com/home">WEB入会へ進む</a></div>'
+      + '<div class="ctrl"><button class="link" data-act="back">ひとつ戻る</button><button class="link" data-act="reset">最初からやり直す</button></div></div>';
+  }
+  const n = Q[id];
+  return trail() + '<div class="step">Q' + (path.length + 1) + '</div><div class="q">' + n.q + '</div><div class="btns">'
+    + n.a.map((a, k) => '<button class="' + (a[2] === 'even' ? 'even' : a[2] ? 'yes' : 'no') + '" data-i="' + k + '">' + a[0] + '</button>').join('') + '</div>'
+    + (path.length ? '<div class="ctrl"><button class="link" data-act="back">ひとつ戻る</button></div>' : '');
+}
+function render(id, dir){
+  const h0 = holder.offsetHeight;
+  holder.innerHTML = '<div class="stage in-' + dir + (id.startsWith('=') ? ' is-result' : '') + '">' + inner(id) + '</div>';
+  bar.style.width = (id.startsWith('=') ? 100 : Math.round(path.length / 3 * 100)) + '%';
+  if (!reduce && h0) {
+    holder.style.height = 'auto';
+    const h1 = holder.offsetHeight;
+    holder.style.height = h0 + 'px';
+    void holder.offsetHeight;
+    holder.style.height = h1 + 'px';
+    setTimeout(() => { holder.style.height = 'auto'; }, 460);
+  }
+  const f = holder.querySelector('.stage button'); if (f) f.focus({preventScroll:true});
+  busy = false;
+}
+function show(id, dir, pressed){
+  dir = dir || 'none';
+  const old = holder.querySelector('.stage');
+  if (reduce || !old || dir === 'none') { render(id, dir); return; }
+  busy = true;
+  if (pressed) pressed.classList.add('picked');
+  setTimeout(() => {
+    old.classList.add('out-' + dir);
+    setTimeout(() => render(id, dir), 230);
+  }, pressed ? 160 : 0);
+}
+let cur = 'start';
+box.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'info') { openInfo(b.dataset.k); return; }
+  if (b.dataset.act === 'sound') {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    const fr = b.parentNode.querySelector('iframe');
+    try {
+      fr.contentWindow.postMessage(JSON.stringify({event:'command', func: on ? 'unMute' : 'mute', args:[]}), '*');
+      if (on) fr.contentWindow.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*');
+    } catch (err) {}
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '音を消す' : '音を出す');
+    b.innerHTML = on ? ICON_ON : ICON_OFF;
+    return;
+  }
+  if (busy) return;
+  if (b.dataset.act === 'reset') { path = []; cur = 'start'; show(cur, 'back'); }
+  else if (b.dataset.act === 'back') { const p = path.pop(); cur = p ? p.from : 'start'; show(cur, 'back'); }
+  else if (b.dataset.i !== undefined) { const a = Q[cur].a[+b.dataset.i]; path.push({from: cur, label: a[0]}); cur = a[1]; show(cur, 'fwd', b); }
+});
+show(cur);
+document.getElementById('list').innerHTML = ['kids','open','vocal','kidsOpen','openVocal','kidsVocal'].map(k => {
+  const r = R[k];
+  return '<div class="card' + (r.parts.length > 1 ? ' combo' : '') + '"><div class="who">' + r.who + '向け</div><h3>' + nameHTML(r) + '</h3><p>' + r.text + '</p></div>';
+}).join('');
+}
+</script>
+</body>
+</html>
